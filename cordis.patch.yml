@@ -1,0 +1,3 @@
+- insert:
+    - id: agent-usage-statistics
+      name: '@local/dsh-agent-usage-statistics'

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Agent usage statistics",
+    "description": "Open the statistics dashboard from the sidebar Agent usage statistics icon: daily Agent token use and cache hit rates per session, a per-model view, trajectory composition, and failing tool calls. Scanning reads only local session logs from the last 30 days; Analyze cause opens a new session and makes model requests."
+  }
+}
