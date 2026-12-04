@@ -1557,10 +1557,13 @@ You may propose concrete repair suggestions, but they must be text only; do not 
             h('span', { className: 'dsh-ai-dayLabel', 'aria-hidden': true }, showLabel ? label : ''));
           })),
         h('div', { className: 'dsh-ai-chartFoot' },
-          h('span', { className: 'dsh-ai-selectedDay' },
+          h('span', {
+            className: 'dsh-ai-selectedDay',
+            title: `${t('total')}: ${formatExact(selected.total)}`,
+          },
             t('selectedDayLine', {
               date: formatDayFull(selected.key),
-              total: formatExact(selected.total),
+              total: formatCompact(selected.total),
               rate: selectedRate === null ? '—' : formatRate(selectedRate),
             })),
           h('span', null, t('peak'), ' ', h('b', null, formatCompact(peak))),
