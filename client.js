@@ -51,7 +51,7 @@ window.__ModuleLoader__.load({
       errorsHint: '失败率 {rate}',
       dailyTitle: '每日 token 用量',
       dailySubtitle: '点击柱子查看当天各会话',
-      peak: '峰值',
+      peak: '单日最高',
       average: '日均',
       selectedDayLine: '所选日 {date} · 总量 {total} · 缓存命中率 {rate}',
       trajectoryTitle: '轨迹构成',
@@ -181,7 +181,7 @@ window.__ModuleLoader__.load({
       errorsHint: 'Failure rate {rate}',
       dailyTitle: 'Daily token use',
       dailySubtitle: 'Select a bar to inspect that day',
-      peak: 'Peak',
+      peak: 'Highest day',
       average: 'Daily average',
       selectedDayLine: 'Selected {date} · {total} tokens · cache hit rate {rate}',
       trajectoryTitle: 'Trajectory composition',
@@ -1253,6 +1253,10 @@ You may propose concrete repair suggestions, but they must be text only; do not 
       .dsh-ai-cardHead h2 { margin: 0; font-size: 14px; line-height: 1.35; font-weight: 600; }
       .dsh-ai-cardHead p { margin: 3px 0 0; font-size: 11px; line-height: 1.45; color: var(--dsw-alias-label-secondary); }
       .dsh-ai-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 11px 0 7px; font-size: 10.5px; color: var(--dsw-alias-label-secondary); }
+      .dsh-ai-chartMeta { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 11px 0 7px; }
+      .dsh-ai-chartMeta .dsh-ai-legend { margin: 0; }
+      .dsh-ai-chartStats { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-left: auto; font-size: 10.5px; color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums; }
+      .dsh-ai-chartStats b { color: var(--dsw-alias-label-primary); font-weight: 600; }
       .dsh-ai-legendItem { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
       .dsh-ai-dot { width: 7px; height: 7px; border-radius: 2px; flex: none; }
       .dsh-ai-dot.input { background: var(--dsw-alias-brand-primary); }
@@ -1498,9 +1502,9 @@ You may propose concrete repair suggestions, but they must be text only; do not 
 
     function DailyChart({ t, days, selectedDay, onSelect, peak, includeCache, formatCompact, formatExact, formatRate, formatDayLabel, formatDayFull }) {
       const step = days.length > 20 ? 5 : days.length > 10 ? 2 : 1;
-      const cacheLabel = `${formatCompact(days.reduce((sum, day) => sum + day.stats.cacheRead + day.stats.cacheWrite, 0))}`;
       const selected = days.find(day => day.key === selectedDay) || days[days.length - 1];
       const selectedRate = cacheHitRate(selected && selected.stats);
+      const average = days.length ? days.reduce((sum, day) => sum + day.total, 0) / days.length : 0;
       const items = [
         { key: 'input', label: t('input'), className: 'input' },
         { key: 'output', label: t('output'), className: 'output' },
@@ -1510,10 +1514,14 @@ You may propose concrete repair suggestions, but they must be text only; do not 
         items.push({ key: 'cacheWrite', label: t('cacheWrite'), className: 'cacheWrite' });
       }
       return h(React.Fragment, null,
-        h('div', { className: 'dsh-ai-legend' },
-          items.map(item => h('span', { key: item.key, className: 'dsh-ai-legendItem' },
-            h('span', { className: `dsh-ai-dot ${item.className}` }),
-            item.label))),
+        h('div', { className: 'dsh-ai-chartMeta' },
+          h('div', { className: 'dsh-ai-legend' },
+            items.map(item => h('span', { key: item.key, className: 'dsh-ai-legendItem' },
+              h('span', { className: `dsh-ai-dot ${item.className}` }),
+              item.label))),
+          h('div', { className: 'dsh-ai-chartStats' },
+            h('span', null, t('peak'), ' ', h('b', null, formatCompact(peak))),
+            h('span', null, t('average'), ' ', h('b', null, formatCompact(average))))),
         h('div', { className: 'dsh-ai-chart', role: 'group', 'aria-label': t('dailyTitle') },
           days.map((day, index) => {
             const total = day.total;
@@ -1565,10 +1573,7 @@ You may propose concrete repair suggestions, but they must be text only; do not 
               date: formatDayFull(selected.key),
               total: formatCompact(selected.total),
               rate: selectedRate === null ? '—' : formatRate(selectedRate),
-            })),
-          h('span', null, t('peak'), ' ', h('b', null, formatCompact(peak))),
-          h('span', null, t('average'), ' ', h('b', null, formatCompact(days.length ? days.reduce((sum, day) => sum + day.total, 0) / days.length : 0))),
-          includeCache ? h('span', null, t('cache'), ' ', h('b', null, cacheLabel)) : null));
+            }))));
     }
 
     function TrajectoryCard({ t, trajectory, formatExact, activeCategory, onCategoryClick }) {
