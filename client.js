@@ -1213,6 +1213,11 @@ You may propose concrete repair suggestions, but they must be text only; do not 
         background: transparent; color: var(--dsw-alias-label-secondary); cursor: pointer;
       }
       .dsh-ai-headActions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .dsh-ai-updated {
+        min-width: 0; max-width: 100%; font-size: 11px; line-height: 1.4;
+        color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums;
+        white-space: normal; overflow-wrap: anywhere;
+      }
       .dsh-ai-segmented {
         display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 8px;
         border: 0.5px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-2);
@@ -1983,6 +1988,12 @@ You may propose concrete repair suggestions, but they must be text only; do not 
         const formatter = new Intl.DateTimeFormat(numberLocale, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
         return (value) => formatter.format(new Date(value || Date.now()));
       }, [numberLocale]);
+      const formatDateTimeFull = useMemo(() => {
+        const formatter = new Intl.DateTimeFormat(numberLocale, {
+          year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit',
+        });
+        return (value) => formatter.format(new Date(value));
+      }, [numberLocale]);
       const formatDayLabel = useMemo(() => {
         const formatter = new Intl.DateTimeFormat(numberLocale, { month: 'numeric', day: 'numeric' });
         return (key) => formatter.format(parseDayKey(key));
@@ -2095,6 +2106,13 @@ You may propose concrete repair suggestions, but they must be text only; do not 
             title: t('includeCacheHint'),
             onClick: () => setIncludeCache(value => !value),
           }, t('includeCache')),
+          state.data && Number(state.data.generatedAt) > 0
+            ? h('span', {
+              className: 'dsh-ai-updated',
+              'aria-live': 'polite',
+              title: t('updated', { time: formatDateTimeFull(state.data.generatedAt) }),
+            }, t('updated', { time: formatDateTime(state.data.generatedAt) }))
+            : null,
           h('button', {
             type: 'button',
             className: 'dsh-ai-refresh',
