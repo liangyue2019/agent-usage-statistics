@@ -14,6 +14,33 @@ window.__ModuleLoader__.load({
     const CACHE_MS = 60_000;
     const DAY_MS = 86_400_000;
     const UNKNOWN_TOOL = '\u0000unknown';
+    const BOARD_PREFS_KEY = 'dsh.agent-usage-statistics.preferences';
+    const BOARD_RANGES = [7, 14, 30];
+
+    function loadBoardPrefs() {
+      try {
+        if (typeof window === 'undefined' || !window.localStorage) return null;
+        const raw = window.localStorage.getItem(BOARD_PREFS_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return null;
+        const prefs = {};
+        if (BOARD_RANGES.includes(parsed.range)) prefs.range = parsed.range;
+        if (typeof parsed.includeCache === 'boolean') prefs.includeCache = parsed.includeCache;
+        return Object.keys(prefs).length > 0 ? prefs : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveBoardPrefs(prefs) {
+      try {
+        if (typeof window === 'undefined' || !window.localStorage) return;
+        window.localStorage.setItem(BOARD_PREFS_KEY, JSON.stringify(prefs));
+      } catch {
+        // Storage can be unavailable or full; keep the in-memory selection working.
+      }
+    }
 
     const zh = {
       numberLocale: 'zh-CN',
@@ -1922,8 +1949,16 @@ You may propose concrete repair suggestions, but they must be text only; do not 
 
     function BoardPage({ t, store, openSession, startAnalysis, closePanel }) {
       const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
-      const [range, setRange] = useState(14);
-      const [includeCache, setIncludeCache] = useState(true);
+      const [initialPrefs] = useState(loadBoardPrefs);
+      const [range, setRange] = useState(() => {
+        const saved = initialPrefs && initialPrefs.range;
+        return BOARD_RANGES.includes(saved) ? saved : 14;
+      });
+      const [includeCache, setIncludeCache] = useState(() => {
+        const saved = initialPrefs && initialPrefs.includeCache;
+        return typeof saved === 'boolean' ? saved : true;
+      });
+      const hasSavedRange = Boolean(initialPrefs && initialPrefs.range);
       const [selectedDay, setSelectedDay] = useState(() => todayKey());
       const [usageView, setUsageView] = useState('sessions');
       const [trajectoryCategory, setTrajectoryCategory] = useState(null);
@@ -1943,7 +1978,7 @@ You may propose concrete repair suggestions, but they must be text only; do not 
       useEffect(() => {
         if (state.status !== 'ready' || autoSelected.current) return;
         const active = latestActiveDay(sessions, dayKeys);
-        if (!active && range < 30) {
+        if (!active && range < 30 && !hasSavedRange) {
           const widerActive = latestActiveDay(sessions, buildDayKeys(30));
           if (widerActive) {
             setRange(30);
@@ -2037,11 +2072,18 @@ You may propose concrete repair suggestions, but they must be text only; do not 
 
       function changeRange(next) {
         setRange(next);
+        saveBoardPrefs({ range: next, includeCache });
         const keys = buildDayKeys(next);
         if (!keys.includes(selectedDay)) {
           const active = latestActiveDay(sessions, keys);
           setSelectedDay(active || keys[keys.length - 1]);
         }
+      }
+
+      function toggleIncludeCache() {
+        const next = !includeCache;
+        setIncludeCache(next);
+        saveBoardPrefs({ range, includeCache: next });
       }
 
       function toggleTrajectoryCategory(category) {
@@ -2093,7 +2135,7 @@ You may propose concrete repair suggestions, but they must be text only; do not 
             className: 'dsh-ai-toggle',
             'aria-pressed': includeCache,
             title: t('includeCacheHint'),
-            onClick: () => setIncludeCache(value => !value),
+            onClick: toggleIncludeCache,
           }, t('includeCache')),
           h('button', {
             type: 'button',
