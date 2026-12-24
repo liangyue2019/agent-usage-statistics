@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
   "description": "Agent usage statistics for the DSH web GUI: daily token use with cache hit rates and a per-model view, trajectory composition, and failing tool calls across sessions.",
   "exports": {
     ".": "./index.js",

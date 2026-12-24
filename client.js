@@ -2316,6 +2316,35 @@ You may propose concrete repair suggestions, but they must be text only; do not 
           locale: NS,
         }, PanelIcon));
       },
+      ...(globalThis.__DSH_AGENT_USAGE_STATISTICS_TEST__ === true
+        ? {
+            __test: {
+              zh,
+              en,
+              baseName,
+              shortId,
+              dateKey,
+              buildDayKeys,
+              tokenTotal,
+              cacheHitRate,
+              messageText,
+              truncateText,
+              truncateRawText,
+              classifyTrajectory,
+              classifyToolError,
+              errorKindKey,
+              summarizeTrajectoryEvent,
+              latestActiveDay,
+              displayTitle,
+              emptyData,
+              mapPool,
+              aggregateTools,
+              buildSummary,
+              buildModelRows,
+              buildAnalysisPrompt,
+            },
+          }
+        : {}),
     };
   },
 });
