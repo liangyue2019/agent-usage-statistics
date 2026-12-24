@@ -448,7 +448,7 @@ window.__ModuleLoader__.load({
       const text = String(message || '');
       const errorCode = String(code || '').toUpperCase();
       const errorName = String(name || '').toLowerCase();
-      if (errorCode === 'INVALID_ARGS' || errorCode === 'INVALID_ARGUMENTS' || errorName === 'toolargserror') {
+      if (errorCode === 'INVALID_ARGS' || errorCode === 'INVALID_ARGUMENTS' || errorCode === 'INVALID_ARGUMENT' || errorName === 'toolargserror') {
         if (/must differ|identical|same as old|no ?op|新旧相同|不能相同/i.test(text)) return 'argNoop';
         return 'argRejected';
       }

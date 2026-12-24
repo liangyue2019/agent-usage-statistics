@@ -41,6 +41,11 @@ test('text helpers collapse or preserve whitespace as documented', () => {
 test('classifyToolError separates argument, target, timeout and other failures', () => {
   assert.equal(api.classifyToolError('INVALID_ARGS', 'edit', 'old text must differ from new'), 'argNoop')
   assert.equal(api.classifyToolError('INVALID_ARGS', 'edit', 'missing path'), 'argRejected')
+  assert.equal(api.classifyToolError('INVALID_ARGUMENTS', 'edit', 'old text must differ from new'), 'argNoop')
+  assert.equal(api.classifyToolError('INVALID_ARGUMENTS', 'edit', 'missing path'), 'argRejected')
+  assert.equal(api.classifyToolError('INVALID_ARGUMENT', 'edit', 'missing path'), 'argRejected')
+  assert.equal(api.classifyToolError('invalid_argument', 'edit', 'missing path'), 'argRejected')
+  assert.equal(api.classifyToolError('INVALID_ARGUMENT', 'edit', 'old text must differ from new'), 'argNoop')
   assert.equal(api.classifyToolError('', 'ToolArgsError', 'anything'), 'argRejected')
   assert.equal(api.classifyToolError('', 'edit', 'not found: file.txt'), 'targetMissing')
   assert.equal(api.classifyToolError('', 'edit', '未找到目标'), 'targetMissing')
@@ -48,6 +53,8 @@ test('classifyToolError separates argument, target, timeout and other failures',
   assert.equal(api.classifyToolError('', 'bash', 'operation timed out'), 'timeout')
   assert.equal(api.classifyToolError('', 'bash', 'boom'), 'other')
   assert.equal(api.errorKindKey('argNoop'), 'kindArgNoop')
+  assert.equal(api.errorKindKey('argRejected'), 'kindArgRejected')
+  assert.notEqual(api.errorKindKey('argRejected'), 'kindOther')
   assert.equal(api.errorKindKey('unknown'), 'kindOther')
 })
 
