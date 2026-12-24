@@ -30,6 +30,8 @@ node --test
 
 测试离线运行，覆盖插件加载与插槽注册、中英文 locale 键一致、日期与文本截断、工具失败分类、轨迹事件分类与摘要、跨会话统计汇总、模型用量合并与排序、分析提示词（中英文）以及并发池。`client.js` 在 `globalThis.__DSH_AGENT_USAGE_STATISTICS_TEST__ === true` 时通过 `__test` 暴露无副作用的纯函数供测试使用；正常加载不会启用该钩子。
 
+功能规格位于 `specs/`（当前包括调用统计看板与工具失败分析），项目原则见 `.specify/memory/constitution.md`。
+
 ## 安装
 
 这是一个 profile 级插件包。通过 **设置 → 插件 → 添加插件** 安装该目录，或让 DSH 使用 `plugin_manager` 安装：
